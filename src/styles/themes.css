@@ -1,0 +1,38 @@
+/* Semantic theme tokens. Components must only use these (via Tailwind utilities). */
+
+:root,
+:root[data-theme="citadel-dark"] {
+  color-scheme: dark;
+  --bg-primary: #0b0f1a;
+  --bg-surface: #141a2b;
+  --text-primary: #f4f6fb;
+  --text-muted: #a9b3c9;
+  --accent-primary: #f5b544;
+  --accent-secondary: #6bb0ff;
+  --accent-contrast: #0b0f1a;
+  --border-subtle: #2a3350;
+}
+
+:root[data-theme="lumina-light"] {
+  color-scheme: light;
+  --bg-primary: #faf8f4;
+  --bg-surface: #ffffff;
+  --text-primary: #14181f;
+  --text-muted: #4b5565;
+  --accent-primary: #b45309;
+  --accent-secondary: #1d4ed8;
+  --accent-contrast: #ffffff;
+  --border-subtle: #d9d3c6;
+}
+
+:root[data-theme="camp-neon"] {
+  color-scheme: dark;
+  --bg-primary: #0a0a12;
+  --bg-surface: #15151f;
+  --text-primary: #ffffff;
+  --text-muted: #b9b9d0;
+  --accent-primary: #c6ff3d;
+  --accent-secondary: #ff5fdc;
+  --accent-contrast: #0a0a12;
+  --border-subtle: #34344f;
+}
