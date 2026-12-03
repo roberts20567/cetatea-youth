@@ -1,16 +1,21 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+	<section class="flex flex-col gap-6">
+		<p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Alba Iulia</p>
+		<h1 class="font-display text-4xl leading-tight font-bold sm:text-6xl">
+			Cetatea <span class="text-accent">Youth</span>
+		</h1>
+		<p class="max-w-prose text-lg text-muted">
+			Tineretul Bisericii Cetatea. Un loc în care ești binevenit așa cum ești.
+		</p>
+		<a
+			href="#"
+			class="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+		>
+			În curând
+		</a>
+	</section>
+</BaseLayout>
