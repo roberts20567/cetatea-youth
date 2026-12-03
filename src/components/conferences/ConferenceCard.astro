@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatConferenceDate } from '../../lib/conferences';
+
+interface Props {
+  entry: CollectionEntry<'conferences'>;
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const upcoming = data.status === 'upcoming';
+---
+
+<a
+  href={`/1-decembrie/${entry.id}/`}
+  class="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface transition-colors hover:border-accent"
+>
+  <div class="relative aspect-[4/3] overflow-hidden">
+    {data.cover ? (
+      <Image
+        src={data.cover.src}
+        alt={data.cover.alt}
+        widths={[480, 720, 960]}
+        sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 92vw"
+        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+      />
+    ) : (
+      <div
+        class="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/30 via-primary to-accent-2/30"
+        aria-hidden="true"
+      >
+        <span class="font-display text-7xl font-bold text-accent">{data.year}</span>
+      </div>
+    )}
+    {upcoming && (
+      <span class="absolute top-3 left-3 rounded-full bg-accent px-3 py-1 font-mono text-xs font-semibold tracking-widest text-accent-contrast uppercase">
+        Urmează
+      </span>
+    )}
+  </div>
+  <div class="flex flex-1 flex-col gap-2 p-5">
+    <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+      {formatConferenceDate(data.date)}
+    </p>
+    <h3 class="font-display text-2xl leading-tight font-bold">{data.title}</h3>
+    <p class="text-muted">{data.tagline}</p>
+    <span class="mt-auto inline-flex min-h-11 items-center pt-2 font-semibold text-accent">
+      {upcoming ? 'Vezi detaliile' : 'Vezi ediția'}
+      <span aria-hidden="true" class="ml-2 transition-transform group-hover:translate-x-1">
+        →
+      </span>
+    </span>
+  </div>
+</a>

@@ -1,0 +1,94 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import GalleryItem from './GalleryItem.astro';
+
+interface Photo {
+  src: ImageMetadata;
+  alt: string;
+}
+
+interface Props {
+  photos: Photo[];
+  /** How many photos are visible before the "see all" toggle. */
+  visible?: number;
+}
+
+const { photos, visible = 6 } = Astro.props;
+
+const items = await Promise.all(
+  photos.map(async (photo) => ({
+    ...photo,
+    full: (await getImage({ src: photo.src, width: 1800 })).src,
+  })),
+);
+const shown = items.slice(0, visible);
+const rest = items.slice(visible);
+---
+
+<div>
+  <ul class="columns-2 gap-3 md:columns-3" data-reveal-group>
+    {shown.map((item) => (
+      <GalleryItem {...item} />
+    ))}
+  </ul>
+
+  {rest.length > 0 && (
+    <details class="group/more mt-3">
+      <summary class="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-surface px-6 font-semibold text-fg transition-colors hover:border-accent [&::-webkit-details-marker]:hidden">
+        <span class="group-open/more:hidden">Vezi toate pozele ({items.length})</span>
+        <span class="hidden group-open/more:inline">Ascunde pozele în plus</span>
+      </summary>
+      <ul class="mt-6 columns-2 gap-3 md:columns-3">
+        {rest.map((item) => (
+          <GalleryItem {...item} />
+        ))}
+      </ul>
+    </details>
+  )}
+
+  <dialog
+    data-lightbox-dialog
+    aria-label="Galerie foto"
+    class="m-0 h-dvh max-h-none w-dvw max-w-none bg-primary/95 p-0 text-fg backdrop:bg-primary/80"
+  >
+    <div class="flex h-full flex-col items-center justify-center gap-3 p-3 sm:p-6">
+      <img data-lightbox-image alt="" class="min-h-0 max-w-full flex-1 rounded-xl object-contain" />
+      <p data-lightbox-caption class="max-w-prose text-center text-sm text-muted"></p>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          data-lightbox-prev
+          aria-label="Fotografia anterioară"
+          class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-xl"
+        >
+          <span aria-hidden="true">←</span>
+        </button>
+        <span
+          data-lightbox-counter
+          class="min-w-16 text-center font-mono text-sm text-muted"
+        ></span>
+        <button
+          type="button"
+          data-lightbox-next
+          aria-label="Fotografia următoare"
+          class="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-xl"
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+    <button
+      type="button"
+      data-lightbox-close
+      aria-label="Închide galeria"
+      class="absolute top-3 right-3 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full bg-accent text-xl font-bold text-accent-contrast"
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+  </dialog>
+</div>
+
+<script>
+  import '../../scripts/lightbox';
+</script>
