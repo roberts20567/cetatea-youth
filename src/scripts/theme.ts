@@ -1,12 +1,10 @@
-export const THEMES = ["citadel-dark", "lumina-light", "camp-neon"] as const;
+export const THEMES = ['citadel-dark', 'lumina-light', 'camp-neon'] as const;
 export type Theme = (typeof THEMES)[number];
-export const THEME_KEY = "cetatea-theme";
-export const DEFAULT_THEME: Theme = "citadel-dark";
+export const THEME_KEY = 'cetatea-theme';
+export const DEFAULT_THEME: Theme = 'citadel-dark';
 
 export function isTheme(value: unknown): value is Theme {
-  return (
-    typeof value === "string" && (THEMES as readonly string[]).includes(value)
-  );
+  return typeof value === 'string' && (THEMES as readonly string[]).includes(value);
 }
 
 export function getTheme(): Theme {
@@ -25,35 +23,28 @@ export function setTheme(theme: Theme): void {
 
 function syncSwitchers(): void {
   const active = getTheme();
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-theme-option]")
-    .forEach((button) => {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.themeOption === active),
-      );
-    });
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.themeOption === active));
+  });
 }
 
 export function initThemeSwitcher(): void {
-  document
-    .querySelectorAll<HTMLButtonElement>("[data-theme-option]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const next = button.dataset.themeOption;
-        if (isTheme(next)) {
-          setTheme(next);
-          syncSwitchers();
-        }
-      });
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-option]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.themeOption;
+      if (isTheme(next)) {
+        setTheme(next);
+        syncSwitchers();
+      }
     });
+  });
   syncSwitchers();
 }
 
 // Keep the chosen theme across View Transitions (the new document starts with the default).
-if (typeof document !== "undefined") {
-  document.addEventListener("astro:before-swap", (event) => {
+if (typeof document !== 'undefined') {
+  document.addEventListener('astro:before-swap', (event) => {
     event.newDocument.documentElement.dataset.theme = getTheme();
   });
-  document.addEventListener("astro:page-load", initThemeSwitcher);
+  document.addEventListener('astro:page-load', initThemeSwitcher);
 }

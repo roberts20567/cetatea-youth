@@ -1,21 +1,62 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { splitConferences } from '../lib/conferences';
+
+const { upcoming, past } = splitConferences(await getCollection('conferences'));
+const latestCover = past[0]?.data.cover;
 ---
 
 <BaseLayout>
-	<section class="flex flex-col gap-6">
-		<p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Alba Iulia</p>
-		<h1 class="font-display text-4xl leading-tight font-bold sm:text-6xl">
-			Cetatea <span class="text-accent">Youth</span>
-		</h1>
-		<p class="max-w-prose text-lg text-muted">
-			Tineretul Bisericii Cetatea. Un loc în care ești binevenit așa cum ești.
-		</p>
-		<a
-			href="#"
-			class="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
-		>
-			În curând
-		</a>
-	</section>
+  <section class="flex flex-col gap-6">
+    <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Alba Iulia</p>
+    <h1 class="font-display text-4xl leading-tight font-bold sm:text-6xl">
+      Cetatea <span class="text-accent">Youth</span>
+    </h1>
+    <p class="max-w-prose text-lg text-muted">
+      Tineretul Bisericii Cetatea. Un loc în care ești binevenit așa cum ești.
+    </p>
+    <a
+      href="#"
+      class="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+    >
+      În curând
+    </a>
+  </section>
+
+  <section aria-labelledby="unu-decembrie" class="mt-16">
+    <a
+      href="/1-decembrie/"
+      class="group relative isolate block overflow-hidden rounded-3xl border border-line"
+    >
+      {latestCover && (
+        <Image
+          src={latestCover.src}
+          alt=""
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1024px) 1024px, 92vw"
+          class="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+      )}
+      <div class="absolute inset-0 -z-10 bg-gradient-to-t from-primary via-primary/75 to-primary/30"></div>
+      <div class="flex min-h-80 flex-col justify-end gap-3 p-6 sm:p-10">
+        <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Conferința noastră</p>
+        <h2 id="unu-decembrie" class="font-display text-4xl font-bold sm:text-5xl">
+          1 <span class="text-accent">Decembrie</span>
+        </h2>
+        <p class="max-w-prose text-muted">
+          {upcoming
+            ? `O zi întreagă de închinare, învățătură și prietenii. Următoarea ediție: ${upcoming.data.year}.`
+            : 'O zi întreagă de închinare, învățătură și prietenii.'}
+        </p>
+        <span class="inline-flex min-h-11 items-center font-semibold text-accent">
+          Vezi edițiile
+          <span aria-hidden="true" class="ml-2 transition-transform group-hover:translate-x-1">
+            →
+          </span>
+        </span>
+      </div>
+    </a>
+  </section>
 </BaseLayout>

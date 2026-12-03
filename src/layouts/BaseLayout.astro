@@ -4,58 +4,75 @@ import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import '../styles/global.css';
 
 interface Props {
-	title?: string;
-	description?: string;
+  title?: string;
+  description?: string;
+  /** Drop the default content container so a page can run full-bleed sections. */
+  bleed?: boolean;
 }
 
 const {
-	title = 'Cetatea Youth',
-	description = 'Tineretul Bisericii Cetatea din Alba Iulia: credință, comunitate și energie.',
+  title = 'Cetatea Youth',
+  description = 'Tineretul Bisericii Cetatea din Alba Iulia: credință, comunitate și energie.',
+  bleed = false,
 } = Astro.props;
+const path = Astro.url.pathname;
+const navItems = [{ href: '/1-decembrie/', label: '1 Decembrie' }];
 ---
 
 <!doctype html>
 <html lang="ro" data-theme="citadel-dark">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content={description} />
-		<meta name="generator" content={Astro.generator} />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<title>{title}</title>
-		<!-- Anti-FOUC: apply the saved theme before first paint. -->
-		<script is:inline>
-			(function () {
-				var themes = ['citadel-dark', 'lumina-light', 'camp-neon'];
-				var theme = 'citadel-dark';
-				try {
-					var stored = localStorage.getItem('cetatea-theme');
-					if (themes.indexOf(stored) !== -1) theme = stored;
-				} catch (e) {}
-				document.documentElement.dataset.theme = theme;
-			})();
-		</script>
-		<ClientRouter />
-	</head>
-	<body class="bg-primary text-fg antialiased">
-		<header class="border-b border-line">
-			<div
-				class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3"
-			>
-				<a href="/" class="font-display inline-flex min-h-11 items-center text-lg font-bold">
-					Cetatea Youth
-				</a>
-				<ThemeSwitcher />
-			</div>
-		</header>
-		<main class="mx-auto max-w-5xl px-4 py-10">
-			<slot />
-		</main>
-		<footer class="border-t border-line">
-			<div class="mx-auto max-w-5xl px-4 py-6 text-sm text-muted">
-				© Cetatea Youth · Biserica Cetatea Alba Iulia
-			</div>
-		</footer>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <!-- Anti-FOUC: apply the saved theme before first paint. -->
+    <script is:inline>
+      (function () {
+        var themes = ['citadel-dark', 'lumina-light', 'camp-neon'];
+        var theme = 'citadel-dark';
+        try {
+          var stored = localStorage.getItem('cetatea-theme');
+          if (themes.indexOf(stored) !== -1) theme = stored;
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="bg-primary text-fg antialiased">
+    <header class="border-b border-line">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <a href="/" class="font-display inline-flex min-h-11 items-center text-lg font-bold">
+          Cetatea Youth
+        </a>
+        <nav aria-label="Navigare principală" class="flex items-center gap-1">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+              class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition-colors hover:text-fg aria-[current=page]:text-accent"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <ThemeSwitcher />
+      </div>
+    </header>
+    <main class={bleed ? '' : 'mx-auto max-w-5xl px-4 py-10'}>
+      <slot />
+    </main>
+    <footer class="border-t border-line">
+      <div class="mx-auto max-w-5xl px-4 py-6 text-sm text-muted">
+        © Cetatea Youth · Biserica Cetatea Alba Iulia
+      </div>
+    </footer>
+    <script>
+      import '../scripts/animations';
+    </script>
+  </body>
 </html>

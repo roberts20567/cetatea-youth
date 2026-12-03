@@ -1,27 +1,25 @@
 ---
 const options = [
-	{ id: 'citadel-dark', label: 'Citadel întunecat', short: 'Citadel' },
-	{ id: 'lumina-light', label: 'Lumina luminoasă', short: 'Lumina' },
-	{ id: 'camp-neon', label: 'Camp neon', short: 'Neon' },
+  { id: 'citadel-dark', label: 'Citadel întunecat', short: 'Citadel' },
+  { id: 'lumina-light', label: 'Lumina luminoasă', short: 'Lumina' },
+  { id: 'camp-neon', label: 'Camp neon', short: 'Neon' },
 ];
 ---
 
 <div role="group" aria-label="Alege tema culorilor" class="flex flex-wrap gap-2">
-	{
-		options.map((option) => (
-			<button
-				type="button"
-				data-theme-option={option.id}
-				aria-pressed="false"
-				aria-label={option.label}
-				class="min-h-11 min-w-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg transition-colors aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast"
-			>
-				{option.short}
-			</button>
-		))
-	}
+  {options.map((option) => (
+    <button
+      type="button"
+      data-theme-option={option.id}
+      aria-pressed="false"
+      aria-label={option.label}
+      class="min-h-11 min-w-11 cursor-pointer rounded-full border border-line bg-surface px-4 text-sm font-semibold text-fg transition-colors aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-contrast"
+    >
+      {option.short}
+    </button>
+  ))}
 </div>
 
 <script>
-	import '../scripts/theme';
+  import '../scripts/theme';
 </script>

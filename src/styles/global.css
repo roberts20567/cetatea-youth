@@ -1,8 +1,8 @@
-@import "tailwindcss";
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource-variable/plus-jakarta-sans";
-@import "@fontsource-variable/jetbrains-mono";
-@import "./themes.css";
+@import 'tailwindcss';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/jetbrains-mono';
+@import './themes.css';
 
 @theme inline {
   --color-primary: var(--bg-primary);
@@ -13,9 +13,9 @@
   --color-accent-2: var(--accent-secondary);
   --color-accent-contrast: var(--accent-contrast);
   --color-line: var(--border-subtle);
-  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
 @layer base {

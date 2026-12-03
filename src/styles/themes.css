@@ -1,7 +1,7 @@
 /* Semantic theme tokens. Components must only use these (via Tailwind utilities). */
 
 :root,
-:root[data-theme="citadel-dark"] {
+:root[data-theme='citadel-dark'] {
   color-scheme: dark;
   --bg-primary: #0b0f1a;
   --bg-surface: #141a2b;
@@ -13,7 +13,7 @@
   --border-subtle: #2a3350;
 }
 
-:root[data-theme="lumina-light"] {
+:root[data-theme='lumina-light'] {
   color-scheme: light;
   --bg-primary: #faf8f4;
   --bg-surface: #ffffff;
@@ -25,7 +25,7 @@
   --border-subtle: #d9d3c6;
 }
 
-:root[data-theme="camp-neon"] {
+:root[data-theme='camp-neon'] {
   color-scheme: dark;
   --bg-primary: #0a0a12;
   --bg-surface: #15151f;

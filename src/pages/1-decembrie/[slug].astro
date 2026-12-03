@@ -1,0 +1,232 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Gallery from '../../components/conferences/Gallery.astro';
+import { formatConferenceDate, sortConferences } from '../../lib/conferences';
+
+export const getStaticPaths = (async () => {
+  const entries = sortConferences(await getCollection('conferences'));
+  return entries.map((entry, i) => ({
+    params: { slug: entry.id },
+    // Neighbours for the "other editions" links (the list is newest first).
+    props: { entry, newer: entries[i - 1], older: entries[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, newer, older } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const upcoming = data.status === 'upcoming';
+const others = [
+  newer && { entry: newer, label: 'Ediția mai nouă' },
+  older && { entry: older, label: 'Ediția anterioară' },
+].filter((item) => !!item);
+---
+
+<BaseLayout
+  bleed
+  title={`${data.title} · 1 Decembrie ${data.year} · Cetatea Youth`}
+  description={`${data.tagline} ${data.summary}`}
+>
+  <section class="relative isolate overflow-hidden">
+    <div
+      class="absolute inset-0 -z-10 overflow-hidden"
+      aria-hidden={data.cover ? undefined : 'true'}
+    >
+      {data.cover ? (
+        <Image
+          src={data.cover.src}
+          alt={data.cover.alt}
+          data-parallax
+          widths={[768, 1280, 1920]}
+          sizes="100vw"
+          loading="eager"
+          class="h-[115%] w-full object-cover"
+        />
+      ) : (
+        <div class="h-full w-full bg-gradient-to-br from-accent/30 via-primary to-accent-2/30" />
+      )}
+    </div>
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-primary via-primary/70 to-primary/20"></div>
+
+    <div
+      class="mx-auto flex min-h-[78svh] max-w-5xl flex-col justify-end gap-5 px-4 pt-24 pb-12"
+      data-reveal-group
+    >
+      <a
+        href="/1-decembrie/"
+        class="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-muted hover:text-fg"
+      >
+        <span aria-hidden="true" class="mr-2">
+          ←
+        </span>{' '}
+        Toate edițiile
+      </a>
+      <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+        1 Decembrie {data.year}
+      </p>
+      <h1 class="font-display text-5xl leading-none font-bold text-accent sm:text-8xl">
+        {data.title}
+      </h1>
+      <p class="font-display max-w-prose text-2xl leading-snug sm:text-3xl">{data.tagline}</p>
+      <ul class="flex flex-wrap gap-2 text-sm font-semibold">
+        <li class="rounded-full border border-line bg-surface px-4 py-2">
+          {formatConferenceDate(data.date)}
+        </li>
+        <li class="rounded-full border border-line bg-surface px-4 py-2">{data.location}</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="mx-auto flex max-w-5xl flex-col gap-20 px-4 py-14">
+    <section aria-labelledby="tema" class="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-12">
+      <div data-reveal>
+        <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Tema</p>
+        <h2 id="tema" class="font-display mt-2 text-3xl font-bold sm:text-4xl">
+          {upcoming ? 'Ce urmează' : data.title}
+        </h2>
+      </div>
+      <div class="flex flex-col gap-4 text-lg text-muted" data-reveal>
+        <p class="font-display text-xl leading-snug text-fg sm:text-2xl">{data.summary}</p>
+        <div class="flex flex-col gap-4">
+          <Content />
+        </div>
+      </div>
+    </section>
+
+    {data.sessions.length > 0 && (
+      <section aria-labelledby="program">
+        <div class="mb-10" data-reveal>
+          <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Program</p>
+          <h2 id="program" class="font-display mt-2 text-3xl font-bold sm:text-4xl">
+            Cum a arătat ziua
+          </h2>
+        </div>
+        <ol class="flex flex-col gap-12 md:gap-16">
+          {data.sessions.map((session, i) => (
+            <li class="grid items-center gap-5 md:grid-cols-2 md:gap-10" data-reveal>
+              <div class:list={['flex flex-col gap-3', i % 2 === 1 && 'md:order-2']}>
+                <span class="font-mono text-5xl font-bold text-accent" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 class="font-display text-2xl font-bold sm:text-3xl">{session.title}</h3>
+                {session.time && (
+                  <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+                    {session.time}
+                  </p>
+                )}
+                <p class="text-lg text-muted">{session.description}</p>
+              </div>
+              {session.photo && (
+                <Image
+                  src={session.photo.src}
+                  alt={session.photo.alt}
+                  widths={[480, 720, 960]}
+                  sizes="(min-width: 768px) 480px, 92vw"
+                  loading="lazy"
+                  class:list={[
+                    'aspect-[4/5] w-full rounded-3xl border border-line object-cover md:max-h-[34rem]',
+                    i % 2 === 1 && 'md:order-1',
+                  ]}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {data.speakers.length > 0 && (
+      <section aria-labelledby="vorbitori">
+        <div class="mb-8" data-reveal>
+          <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Pe scenă</p>
+          <h2 id="vorbitori" class="font-display mt-2 text-3xl font-bold sm:text-4xl">
+            Vorbitori și echipa de închinare
+          </h2>
+        </div>
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+          {data.speakers.map((speaker) => (
+            <li class="overflow-hidden rounded-3xl border border-line bg-surface">
+              {speaker.photo && (
+                <Image
+                  src={speaker.photo.src}
+                  alt={speaker.photo.alt}
+                  widths={[360, 540, 720]}
+                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 45vw, 92vw"
+                  loading="lazy"
+                  class="aspect-[4/5] w-full object-cover"
+                />
+              )}
+              <div class="flex flex-col gap-1 p-5">
+                <h3 class="font-display text-xl font-bold">{speaker.name}</h3>
+                <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+                  {speaker.role}
+                </p>
+                {speaker.bio && <p class="mt-2 text-muted">{speaker.bio}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {data.gallery.length > 0 && (
+      <section aria-labelledby="momente">
+        <div class="mb-8" data-reveal>
+          <p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Momente</p>
+          <h2 id="momente" class="font-display mt-2 text-3xl font-bold sm:text-4xl">
+            Din sală, de pe scenă, dintre noi
+          </h2>
+          <p class="mt-2 max-w-prose text-muted">
+            Atinge o poză ca s-o vezi mare, apoi dă swipe sau folosește săgețile ca să le parcurgi.
+          </p>
+        </div>
+        <Gallery photos={data.gallery} />
+      </section>
+    )}
+
+    {upcoming && (
+      <section
+        aria-labelledby="in-curand"
+        class="rounded-3xl border border-line bg-surface p-6 sm:p-10"
+        data-reveal
+      >
+        <h2 id="in-curand" class="font-display text-2xl font-bold sm:text-3xl">
+          Programul și vorbitorii se anunță în curând
+        </h2>
+        <p class="mt-3 max-w-prose text-muted">
+          Revino pe această pagină: pe măsură ce lucrurile se leagă, adăugăm aici tema, programul și
+          vorbitorii. Între timp, uită-te la cum a arătat ultima ediție.
+        </p>
+        {older && (
+          <a
+            href={`/1-decembrie/${older.id}/`}
+            class="mt-6 inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+          >
+            Vezi ediția {older.data.year}
+          </a>
+        )}
+      </section>
+    )}
+
+    {others.length > 0 && (
+      <nav aria-label="Alte ediții" class="grid gap-4 sm:grid-cols-2">
+        {others.map((item) => (
+          <a
+            href={`/1-decembrie/${item.entry.id}/`}
+            class="group flex min-h-11 flex-col gap-1 rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-accent"
+          >
+            <span class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+              {item.label}
+            </span>
+            <span class="font-display text-xl font-bold">
+              {item.entry.data.year} · {item.entry.data.title}
+            </span>
+          </a>
+        ))}
+      </nav>
+    )}
+  </div>
+</BaseLayout>
