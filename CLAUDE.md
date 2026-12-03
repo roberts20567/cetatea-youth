@@ -1,166 +1,100 @@
 # CLAUDE.md — Cetatea Youth Website
 
 ## 1. Project Overview & Goals
+
 - **Project:** Official identity website for **Cetatea Youth**, the youth ministry of **Biserica Cetatea Alba Iulia** (Romania).
-- **Primary Audience:** Teenagers and young adults (14–25) discovering the group via social media or friends, plus existing members looking for meeting times, events, and photo recaps.
-- **Primary Language:** Romanian (ro-RO). Always use proper Romanian diacritics (`ă, â, î, ș, ț` — comma-below `ș`/`ț`, never cedilla `ş`/`ţ`).
-- **Core Goals:**
-  1. Communicate authentic identity: rooted in faith and Biserica Cetatea, energetic, welcoming, and non-cliché.
+- **Primary audience:** Teenagers and young adults (14–25) discovering the group via Instagram/WhatsApp links or friends, plus existing members looking for meeting times, events, and photo recaps.
+- **Language:** Romanian (`ro-RO`, `<html lang="ro">`). Always use proper diacritics `ă â î ș ț` — comma-below `ș`/`ț`, never cedilla `ş`/`ţ` (a test enforces this in `src/`).
+- **Core goals:**
+  1. Communicate authentic identity: rooted in faith and Biserica Cetatea, energetic, welcoming, non-cliché.
   2. Showcase real community life using photos and videos provided by the team.
-  3. Deliver crisp scroll-driven animations and switchable color themes without sacrificing mobile performance (target Lighthouse Performance >= 95).
-  4. Stay 100% static-deployable with zero backend maintenance.
+  3. Crisp scroll-driven animations and switchable color themes without hurting mobile performance (target Lighthouse Performance ≥ 95).
+  4. 100% static output, zero backend maintenance.
 
-## 2. Tech Stack & Architecture Conventions
-- **Framework:** Astro 5 (static output mode, `<ClientRouter />` enabled for View Transitions).
-- **Language:** TypeScript (`strict` mode).
-- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + semantic CSS variables in `src/styles/themes.css`.
-- **Motion:** GSAP + `ScrollTrigger` centralized in `src/scripts/animations.ts`.
-- **Fonts:** Self-hosted via `@fontsource` (`@fontsource-variable/space-grotesk`, `@fontsource-variable/plus-jakarta-sans`, `@fontsource-variable/jetbrains-mono`).
+## 2. Tech Stack
+
+- **Framework:** Astro 7 (`output: 'static'`), `<ClientRouter />` (from `astro:transitions`) for View Transitions.
+- **Runtime:** Node **24** (pinned in `.nvmrc`; used by CI, Cloudflare and cloud sessions). Astro requires Node ≥ 22.23.4.
+- **Language:** TypeScript, `strict`.
+- **Styling:** Tailwind CSS v4 via `@tailwindcss/vite` (wired in `astro.config.mjs`) + semantic CSS variables in `src/styles/themes.css`.
+- **Motion:** GSAP + `ScrollTrigger`, centralized in `src/scripts/animations.ts`.
+- **Fonts:** Self-hosted `@fontsource-variable/space-grotesk`, `plus-jakarta-sans`, `jetbrains-mono`.
 - **Content:** Astro Content Collections (`src/content/events/`, `src/content/stories/`) validated with Zod in `src/content.config.ts`.
-- **Package Manager:** `npm` only (`package-lock.json` is authoritative). Do not introduce `yarn`, `pnpm`, or `bun`.
+- **Hosting:** Cloudflare Workers static assets (`wrangler.jsonc`, serves `dist/`). Every non-`main` branch gets a preview URL posted on its PR.
+- **Tooling:** ESLint (flat config, `typescript-eslint` + `eslint-plugin-astro`), Prettier (+ `prettier-plugin-astro`), Vitest (`tests/**/*.test.ts`).
+- **Package manager:** `npm` only. Never introduce yarn/pnpm/bun. Never hand-edit `package-lock.json`.
 
-### Media Intake Workflow (`media/` folder)
-The maintainer drops raw photos and clips into `/media/` for Claude to integrate. When asked to use new files from `/media/`:
-1. **Photos (`.jpg`, `.jpeg`, `.png`, `.webp`):** Move or copy them into the appropriate subfolder under `src/assets/media/<album>/` with clean lowercase kebab-case filenames (e.g., `tabara-2026-foc-de-tabara.jpg`). Always render them with Astro's `<Image />` component (`astro:assets`) and descriptive Romanian `alt` text.
-2. **Short Video Loops (`.mp4`, `.webm`):** Only place compressed, muted web loops under **10 MB** into `public/media/videos/`. If a file in `/media/` exceeds 10 MB, compress it with `ffmpeg` if available, or stop and flag it to the user to host on YouTube/Vimeo instead of committing a large binary.
-3. **Never** leave unused multi-megabyte raw duplicates in `/media/` after organizing them unless the user asks to keep them.
+## 3. Commands
 
-## 3. Exact Commands
-Run these from the repository root:
+Run from the repository root:
 
 ```bash
-# Development server (local VS Code)
-npm run dev
+npm run dev            # dev server (for agents: `npx astro dev --background`, see AGENTS.md)
+npm run build          # static build -> dist/
+npm run preview        # preview the production build
+npm run check          # astro check (types)
+npm run lint           # eslint
+npm run format         # prettier --write
+npm run format:check   # prettier --check
+npm run test           # vitest
+npm run verify         # check + lint + format:check + test + build — the mandatory gate
+```
 
-# Full production build (static output to dist/)
-npm run build
+**Rule:** every change MUST pass `npm run verify` before committing. Run `npm run format` first if `format:check` fails.
 
-# Preview production build locally
-npm run preview
+## 4. Coding Standards & UI/UX
 
-# Type-checking (Astro + TypeScript)
-npm run check
+- **Semantic theme tokens only:** never hardcode brand/surface/text hex colors in `.astro`/`.ts`. Map Tailwind utilities to the CSS variables in `src/styles/themes.css` (`--bg-primary`, `--bg-surface`, `--text-primary`, `--text-muted`, `--accent-primary`, `--accent-secondary`, `--border-subtle`) so every theme (`citadel-dark`, `lumina-light`, `camp-neon`) stays consistent.
+- **Zero theme flash:** theme is stored in `localStorage` under `cetatea-theme` and applied to `document.documentElement.dataset.theme` by an `is:inline` script in `BaseLayout.astro` before first paint. Re-apply it on `astro:after-swap` so View Transitions don't reset it.
+- **GSAP + View Transitions lifecycle:** initialize animations on `astro:page-load`; on `astro:before-swap` kill them (`ScrollTrigger.getAll().forEach((t) => t.kill())` / revert the `gsap.matchMedia()` context) so nothing duplicates after client-side navigation.
+- **Reduced motion:** wrap all scroll/entrance animations in `gsap.matchMedia()` with `(prefers-reduced-motion: no-preference)`. With reduced motion, content must be immediately visible (`opacity: 1`) — never hide content in CSS waiting for JS.
+- **Mobile-first:** design for 375–430px first (most traffic comes from Instagram/WhatsApp in-app browsers). Touch targets ≥ 44×44px.
+- **Accessibility:** WCAG AA contrast in every theme, semantic landmarks (`<header>`, `<main>`, `<section>`, `<footer>`), visible focus rings, keyboard-navigable menus/modals/lightboxes.
+- **Component hygiene:** prefer `.astro` components and small vanilla TS modules. Add a UI-framework island only when real stateful interactivity requires it.
 
-# Linting & formatting
-npm run lint
-npm run format:check
-npm run format
+## 5. Media Intake Workflow
 
-# Unit / schema / smoke tests (Vitest)
-npm run test
+Raw media arrives in `media/` in one of two ways:
 
-# Mandatory pre-commit verification gate (runs check + lint + test + build)
-npm run verify
-``
-**Rule**: Every code change MUST pass npm run verify before committing or opening a PR.
+- **From the PC:** the maintainer drops files into `media/` locally.
+- **From the phone:** the maintainer uploads files to `media/` on a `content/<name>` branch via the GitHub app/website, then starts a cloud session on that branch.
 
-4. Coding Standards & UI/UX Guidelines
+When asked to integrate media:
 
-Semantic Theme Tokens Only: Never hardcode brand/surface/text hex colors inside .astro or .ts components. Always map Tailwind utilities to CSS variables defined in src/styles/themes.css (--bg-primary, --bg-surface, --text-primary, --text-muted, --accent-primary, --accent-secondary, --border-subtle) so all themes (citadel-dark, lumina-light, camp-neon) stay consistent.
+1. **Photos** (`.jpg .jpeg .png .webp .heic`): copy into `src/assets/media/<album>/` with lowercase kebab-case names (e.g. `tabara-2026-foc-de-tabara.jpg`). If a photo is larger than ~2560px on its long edge or > 3 MB, downscale it first (`sharp` is installed). `sharp` can't decode HEIC: convert with `ffmpeg` if available, otherwise ask the maintainer to re-upload as JPEG. Render only with Astro's `<Image />`/`<Picture />` from `astro:assets`, always with descriptive Romanian `alt` text.
+2. **Video loops** (`.mp4 .webm .mov`): only compressed, muted web loops **< 10 MB** go into `public/media/videos/`. Compress with `ffmpeg` when available (e.g. H.264, `-an`, ≤ 1080p, `-crf 28`, `-movflags +faststart`). If it can't get under 10 MB, stop and tell the maintainer to host it on YouTube/Vimeo instead.
+3. **Delete the raw files from `media/`** in the same change. CI fails if anything other than `media/README.md`/`.gitkeep` is left there, and squash-merging keeps the raw originals out of `main`'s history.
+4. Never commit files with personal data visible beyond what the team intended (e.g. minors' full names in alt text — use first names or none).
 
-Zero Theme Flash (Anti-FOUC): Theme state is stored in localStorage under cetatea-theme and applied to document.documentElement.dataset.theme via an inline is:inline script in BaseLayout.astro before first paint.
+## 6. Git Workflow
 
-View Transitions + GSAP Lifecycle: Always initialize and clean up ScrollTriggers on Astro astro:page-load and astro:before-swap events (ScrollTrigger.getAll().forEach(t => t.kill())) so animations never duplicate or break on client-side navigation.
+The repo is worked on from the local PC (VS Code) and from cloud sessions (claude.ai/code or the Claude mobile app's Code tab). To avoid conflicts:
 
-Reduced Motion: Wrap all scroll and entrance animations inside gsap.matchMedia() checking (prefers-reduced-motion: no-preference). If reduced motion is enabled, elements must remain immediately visible (opacity: 1).
+- **Never commit directly to `main`.** Every change goes on a branch and merges via PR (Squash and Merge; merged branches are auto-deleted).
+- **Branch names:** `feat/<name>` (pages, sections, animations, themes), `fix/<name>`, `content/<name>` (events, copy, gallery drops), `chore/<name>` (deps, CI, tooling).
+- **One logical change per branch/PR** so it's reviewable on a phone.
+- **PR description:** concise summary of changed files, new/changed routes, and anything to check on the Cloudflare preview. Fill in `.github/pull_request_template.md`.
 
-Mobile-First & Touch-Friendly: Design for 375px–430px viewports first (primary traffic comes from Instagram/WhatsApp links). Minimum interactive touch target: 44x44px.
+### Cloud sessions (claude.ai/code, mobile)
 
-Accessibility: Maintain WCAG AA contrast across every theme, use semantic landmarks (<header>, <main>, <section>, <footer>), visible focus rings, and keyboard-navigable modals/lightboxes.
+- Start from the latest `origin/main` unless the maintainer points you at an existing branch (e.g. a `content/...` branch with uploaded media).
+- The SessionStart hook (`scripts/cloud-session-start.sh`) puts Node 24 on PATH and runs `npm ci`. If `node -v` isn't v24, run `bash scripts/cloud-session-start.sh` and `export PATH=/opt/node24/bin:$PATH`.
+- `gh pr create` does **not** work in cloud sessions (the GitHub proxy blocks GraphQL). After pushing, either tell the maintainer to tap **Create PR** in the session's changes view, or open it via the REST API:
+  `gh api repos/{owner}/{repo}/pulls -f title='…' -f head='<branch>' -f base=main -f body='…'`
+- The proxy also blocks deleting branches and pushing tags — don't try.
 
-Component Hygiene: Prefer native .astro components and small vanilla TypeScript modules over heavy client-side JS frameworks. Only add a UI framework island if genuine stateful interactivity requires it.
+### Local VS Code (Windows)
 
-5. Git Workflow (Local VS Code + Cloud/Mobile Sync)
+- Before starting: `git checkout main && git pull --ff-only`, then create a branch.
+- To continue a cloud session locally: `claude --teleport` (or `/teleport` inside Claude Code), or `git fetch origin && git checkout <branch>`.
+- Line endings are LF everywhere (`.gitattributes`); don't introduce CRLF.
 
-This repository is worked on from both a local PC (VS Code) and remote cloud sessions (claude.ai/code / mobile app while the PC is asleep). Follow these rules strictly to prevent merge conflicts:
-Never commit directly to main. All changes—local or cloud—go on a dedicated branch and merge via Pull Request.
+### Safety
 
-    Branch Naming:
+- Never commit `.env` files, secrets, or raw/uncompressed video.
+- Never hand-edit `package-lock.json`; use `npm install`/`npm uninstall`.
 
-        feat/<short-kebab-name> — new pages, sections, animations, themes
+## 7. References
 
-        fix/<short-kebab-name> — bug fixes, layout tweaks
-
-        content/<short-kebab-name> — new events, copy updates, gallery drops
-
-        chore/<short-kebab-name> — dependencies, CI, tooling
-
-    Cloud / Mobile Session Rules:
-
-        Start from the latest origin/main.
-
-        Keep each session scoped to one logical change so PRs stay small and reviewable on mobile.
-
-        Run npm run verify before committing.
-
-        Push the branch and open a GitHub PR with a concise summary of changed files, new routes, and screenshots/notes if relevant.
-
-    Local VS Code Sync Rules:
-
-        Before starting local work, always run git checkout main && git pull --ff-only.
-
-        To continue a cloud session at the desk, either check out its remote branch (git fetch origin && git checkout <branch>) or use Claude's /teleport workflow.
-
-        Merge PRs via Squash and Merge on GitHub and delete merged remote branches so history stays linear.
-
-    Lockfile & Config Safety:
-
-        Never manually edit package-lock.json.
-
-        Never commit .env files, API secrets, or raw uncompressed video files.
-
----
-
-## 3. `claude.ai/code` Environment Variables, Setup Script & Project Hook
-
-Cloud sessions run on an isolated Ubuntu 24.04 container with Node.js 20–22 already available. Split configuration cleanly into two layers: **Cloud Environment Settings** (OS-level caching + env vars) and **`.claude/settings.json`** (repo-level dependency install).
-
-### A. Cloud Environment Settings (`claude.ai/code` -> Environment Selector -> New/Edit Environment)
-
-*   **Network access:** Keep **Limited** (default). It allows `registry.npmjs.org` and `github.com`, which is all `npm ci` and `@fontsource` need.
-*   **Environment variables** (paste in `.env` format):
-    ```env
-    NODE_ENV=development
-    ASTRO_TELEMETRY_DISABLED=1
-    PUBLIC_SITE_URL=https://cetateayouth.ro
-    BASH_DEFAULT_TIMEOUT_MS=300000
-    ```
-    *   `NODE_ENV=development` ensures `npm ci` always installs `devDependencies` (Astro, TypeScript, ESLint, Vitest).
-    *   `BASH_DEFAULT_TIMEOUT_MS=300000` gives 5 minutes of headroom for heavy Sharp image optimization builds.
-    *   If you later add a third-party form endpoint (e.g., Formspree/Web3Forms), add `PUBLIC_FORM_ENDPOINT=...` here. If you ever introduce a private API token, use **Network secrets** instead of plain environment variables so the secret never leaks into shell variables or files.
-*   **Setup script** (runs as root before the session starts; Anthropic snapshots the disk for ~7 days when it finishes under 5 minutes and exits `0`):
-    ```bash
-    #!/bin/bash
-    set -euo pipefail
-
-    # Optional media tools so Claude can optimize dropped images/short video loops
-    apt-get update -qq && apt-get install -y -qq ffmpeg webp || true
-
-    # Pre-warm npm cache directory
-    mkdir -p /root/.npm
-    node -v
-    npm -v
-    exit 0
-    ```
-    Notice `|| true` on the `apt-get` line and explicit `exit 0`—a non-zero exit prevents the cloud session from starting.
-
-### B. Project `SessionStart` Hook (`.claude/settings.json`)
-
-Commit this file into the repo so any fresh cloud VM automatically runs `npm ci` if `node_modules` is missing, without slowing down your local Windows/Mac VS Code sessions:
-
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash -c 'if [ \"$CLAUDE_CODE_REMOTE\" = \"true\" ] && [ ! -d node_modules ]; then npm ci --prefer-offline --no-audit; fi'"
-          }
-        ]
-      }
-    ]
-  }
-}
+- Human setup checklist (cloud environment, Cloudflare, GitHub settings): `docs/SETUP.md`.
+- Astro-specific agent notes and doc links: @AGENTS.md

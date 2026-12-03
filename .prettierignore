@@ -1,0 +1,8 @@
+dist/
+.astro/
+node_modules/
+.wrangler/
+package-lock.json
+media/
+public/media/
+src/assets/media/

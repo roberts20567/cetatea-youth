@@ -1,0 +1,14 @@
+# Normalize line endings: LF in the repo and in every checkout (Windows PC + Linux cloud VMs)
+* text=auto eol=lf
+
+# Binary media
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.mp4 binary
+*.webm binary
+*.woff2 binary
