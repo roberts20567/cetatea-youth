@@ -1,21 +1,147 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EventCalendar from "../components/EventCalendar.astro";
+import EventCard from "../components/EventCard.astro";
+import { flattenOccurrences, upcoming } from "../lib/events";
+import { formatLongDate, relativeDays, todayKey } from "../lib/calendar";
+
+// Computed at build time; the client prunes anything that passes afterwards.
+const today = todayKey();
+const entries = await getCollection("events");
+const all = flattenOccurrences(entries);
+const future = upcoming(all, today);
+const next = future[0];
+const cards = entries
+	.filter((e) => e.data.occurrences.some((o) => o.date >= today))
+	.sort((a, b) => {
+		const first = (e: typeof a) => e.data.occurrences.map((o) => o.date).sort()[0];
+		return first(a).localeCompare(first(b));
+	});
+
+const pillars = [
+	{ title: "Credință", text: "Căutăm împreună răspunsuri, fără clișee și fără măști." },
+	{ title: "Comunitate", text: "Prieteni adevărați, seri petrecute împreună, loc pentru toți." },
+	{ title: "Energie", text: "Muzică, jocuri, filme și multă voie bună." },
+];
 ---
 
 <BaseLayout>
-	<section class="flex flex-col gap-6">
-		<p class="font-mono text-sm tracking-widest text-accent-2 uppercase">Alba Iulia</p>
-		<h1 class="font-display text-4xl leading-tight font-bold sm:text-6xl">
-			Cetatea <span class="text-accent">Youth</span>
+	<section data-hero class="relative isolate -mx-4 overflow-hidden px-4 pt-6 pb-16 sm:pt-14">
+		<div
+			data-float
+			aria-hidden="true"
+			class="pointer-events-none absolute top-4 -right-24 -z-10 size-72 rounded-full bg-accent/25 blur-3xl sm:size-96"
+		>
+		</div>
+		<div
+			data-float
+			aria-hidden="true"
+			class="pointer-events-none absolute top-48 -left-28 -z-10 size-64 rounded-full bg-accent-2/25 blur-3xl sm:size-80"
+		>
+		</div>
+
+		<p data-hero-fade class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+			Alba Iulia · Biserica Cetatea
+		</p>
+		<h1
+			class="font-display mt-4 text-6xl leading-[0.95] font-bold tracking-tight sm:text-8xl"
+		>
+			<span class="block overflow-hidden"><span data-hero-line class="block">Cetatea</span></span>
+			<span class="block overflow-hidden">
+				<span data-hero-line class="block text-accent">Youth</span>
+			</span>
 		</h1>
-		<p class="max-w-prose text-lg text-muted">
+		<p data-hero-fade class="mt-6 max-w-prose text-lg text-muted sm:text-xl">
 			Tineretul Bisericii Cetatea. Un loc în care ești binevenit așa cum ești.
 		</p>
-		<a
-			href="#"
-			class="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+		<div data-hero-fade class="mt-8 flex flex-wrap gap-3">
+			<a
+				href="#evenimente"
+				class="inline-flex min-h-11 items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+			>
+				Vezi evenimentele
+			</a>
+			<a
+				href="#despre"
+				class="inline-flex min-h-11 items-center rounded-full border border-line px-6 font-semibold"
+			>
+				Cine suntem
+			</a>
+		</div>
+
+		{
+			next && (
+				<a
+					data-hero-fade
+					data-next-event
+					href={`#event-${next.eventId}`}
+					class="mt-12 flex max-w-md flex-col gap-1 rounded-2xl border border-line bg-surface/80 p-5 backdrop-blur transition-colors hover:border-accent"
+				>
+					<span class="font-mono text-xs tracking-widest text-accent-2 uppercase">
+						Următorul eveniment ·{" "}
+						<span data-countdown={next.date}>{relativeDays(today, next.date)}</span>
+					</span>
+					<span class="font-display text-xl font-bold">
+						{next.label ? `${next.title} · ${next.label}` : next.title}
+					</span>
+					<span class="text-muted">
+						{formatLongDate(next.date)} · ora {next.time}
+					</span>
+				</a>
+			)
+		}
+	</section>
+
+	<section id="evenimente" aria-labelledby="evenimente-titlu" class="scroll-mt-6 py-12">
+		<p data-reveal class="font-mono text-sm tracking-widest text-accent-2 uppercase">
+			Calendar
+		</p>
+		<h2
+			id="evenimente-titlu"
+			data-reveal
+			class="font-display mt-2 text-4xl leading-tight font-bold sm:text-5xl"
 		>
-			În curând
-		</a>
+			Ce urmează
+		</h2>
+		<p data-reveal class="mt-3 max-w-prose text-muted">
+			Alege o zi marcată din calendar sau derulează lista de mai jos.
+		</p>
+
+		<div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start">
+			<div data-reveal class="lg:sticky lg:top-6">
+				<EventCalendar occurrences={all} />
+			</div>
+			<div class="flex flex-col gap-6">
+				{cards.map((event) => <EventCard event={event} today={today} />)}
+				{
+					cards.length === 0 && (
+						<p class="rounded-2xl border border-line bg-surface p-5 text-muted">
+							Momentan nu avem evenimente planificate. Revino curând!
+						</p>
+					)
+				}
+			</div>
+		</div>
+	</section>
+
+	<section id="despre" aria-labelledby="despre-titlu" class="scroll-mt-6 py-12">
+		<h2
+			id="despre-titlu"
+			data-reveal
+			class="font-display text-4xl leading-tight font-bold sm:text-5xl"
+		>
+			Un loc pentru tine
+		</h2>
+		<ul class="mt-8 grid gap-4 sm:grid-cols-3">
+			{
+				pillars.map((p) => (
+					<li data-reveal class="rounded-3xl border border-line bg-surface p-6">
+						<h3 class="font-display text-xl font-bold text-accent">{p.title}</h3>
+						<p class="mt-2 text-muted">{p.text}</p>
+					</li>
+				))
+			}
+		</ul>
 	</section>
 </BaseLayout>
