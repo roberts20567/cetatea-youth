@@ -1,0 +1,77 @@
+---
+import { Image } from "astro:assets";
+import { render, type CollectionEntry } from "astro:content";
+import { formatLongDate } from "../lib/calendar";
+
+interface Props {
+	event: CollectionEntry<"events">;
+	/** Only occurrences on or after this date are shown. */
+	today: string;
+}
+
+const { event, today } = Astro.props;
+const { data } = event;
+const { Content } = await render(event);
+const occurrences = data.occurrences.filter((o) => o.date >= today);
+---
+
+<article
+	id={`event-${event.id}`}
+	data-event-card
+	data-reveal
+	class="scroll-mt-6 overflow-hidden rounded-3xl border border-line bg-surface"
+>
+	<Image
+		src={data.poster}
+		alt={data.posterAlt}
+		widths={[480, 800, 1200]}
+		sizes="(min-width: 1024px) 480px, 100vw"
+		loading="lazy"
+		class="aspect-video w-full object-cover"
+	/>
+	<div class="flex flex-col gap-5 p-5 sm:p-6">
+		<h3 class="font-display text-2xl leading-tight font-bold">{data.title}</h3>
+
+		<ul class="flex flex-col gap-3">
+			{
+				occurrences.map((o) => (
+					<li
+						data-occurrence={o.date}
+						class="flex flex-col gap-1 rounded-2xl border border-line bg-primary px-4 py-3"
+					>
+						<span class="font-semibold text-accent">
+							{formatLongDate(o.date)} · {data.time}
+						</span>
+						{o.label && <span class="text-sm font-semibold">{o.label}</span>}
+						{o.bring && (
+							<span class="text-sm text-muted">
+								Adu cu tine: <span class="text-fg">{o.bring}</span>
+							</span>
+						)}
+					</li>
+				))
+			}
+		</ul>
+		<p class="text-sm text-muted">{data.location}</p>
+
+		<div class="flex max-w-prose flex-col gap-3 text-muted [&_strong]:text-fg">
+			<Content />
+		</div>
+
+		{
+			data.signupUrl && (
+				<div class="flex flex-col gap-3 border-t border-line pt-5">
+					{data.signupNote && <p class="text-sm">{data.signupNote}</p>}
+					<a
+						href={data.signupUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex min-h-11 w-fit items-center rounded-full bg-accent px-6 font-semibold text-accent-contrast"
+					>
+						Înscrie-te
+					</a>
+				</div>
+			)
+		}
+	</div>
+</article>
