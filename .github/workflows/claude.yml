@@ -1,6 +1,6 @@
 name: claude
 # Lets the team request site changes via issues / PR comments.
-# Gate: a user with WRITE access must add the `claude-ready` label (or write `@claude`).
+# Trigger: a user with WRITE access adds the `claude-ready` label (or writes `@claude`).
 # Claude only opens PRs. Merging stays behind the CODEOWNERS review.
 on:
   issues:
@@ -25,6 +25,8 @@ jobs:
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Secret lives in the `claude` Environment, restricted to the `main` branch.
+    environment: claude
     permissions:
       contents: write
       pull-requests: write
