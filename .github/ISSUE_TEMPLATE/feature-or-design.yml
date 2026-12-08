@@ -1,0 +1,15 @@
+name: Funcționalitate / design
+description: Culori, carusel, secțiune nouă, schimbări de layout.
+title: "[Design] "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce vrei să schimbăm?
+      description: Descrie pagina, secțiunea și rezultatul dorit. Poți atașa capturi de ecran sau exemple.
+    validations: { required: true }
+  - type: textarea
+    id: refs
+    attributes:
+      label: Referințe (imagini, link-uri)

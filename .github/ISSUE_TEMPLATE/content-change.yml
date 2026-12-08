@@ -1,0 +1,33 @@
+name: Schimbare de conținut / eveniment nou
+description: Adaugă un eveniment, o poveste, poze sau modifică un text de pe site.
+title: "[Conținut] "
+labels: ["content"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: Ce vrei să faci?
+      options:
+        [
+          Eveniment nou,
+          Poveste / testimonial,
+          Galerie foto,
+          Modificare text,
+          Altceva,
+        ]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalii
+      description: Titlu, dată, oră, loc, descriere, link-uri. Scrie textul exact dacă vrei să apară întocmai.
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: Poze / fișiere
+      description: Trage aici pozele (JPG/PNG/WebP). Pentru fișiere text/MD, lipește conținutul direct mai sus. Video-urile peste 10 MB se pun pe YouTube, iar aici pui link-ul.
+  - type: input
+    id: deadline
+    attributes:
+      label: Până când trebuie să fie online?
